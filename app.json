@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Yeladim",
+    "slug": "yeladim",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "yeladim",
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Yeladim to access your library for sharing activity photos and videos.",
+          "cameraPermission": "Allow Yeladim to access your camera for classroom media.",
+          "microphonePermission": "Allow Yeladim to access your microphone for videos."
+        }
+      ]
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.yeladim.app"
+    },
+    "android": {
+      "package": "com.yeladim.app",
+      "edgeToEdgeEnabled": true
+    }
+  }
+}
