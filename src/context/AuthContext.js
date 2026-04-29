@@ -49,6 +49,10 @@ const defaultAppSettings = {
 
 const getKidRoomName = kid => kid?.classroom || kid?.room_name || 'Unassigned';
 const roleOrder = ['parent', 'teacher', 'admin'];
+const roleAliases = {
+  center_admin: 'admin',
+  owner: 'admin',
+};
 
 const normalizeRoles = session => {
   const rawRoles =
@@ -58,7 +62,7 @@ const normalizeRoles = session => {
     session?.role ||
     [];
   const roles = (Array.isArray(rawRoles) ? rawRoles : [rawRoles])
-    .map(role => String(role || '').toLowerCase())
+    .map(role => roleAliases[String(role || '').toLowerCase()] || String(role || '').toLowerCase())
     .filter(role => roleOrder.includes(role));
 
   return roleOrder.filter(role => roles.includes(role));

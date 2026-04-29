@@ -11,14 +11,15 @@ const SignupWithCodeScreen = () => {
   const {signupWithCode} = useAuth();
   const [form, setForm] = useState({
     invite_code: '',
+    full_name: '',
     email: '',
     password: '',
   });
   const [loading, setLoading] = useState(false);
 
   const submit = async () => {
-    if (!form.invite_code || !form.email || !form.password) {
-      Alert.alert('Missing details', 'Please complete all three fields.');
+    if (!form.invite_code || !form.full_name || !form.email || !form.password) {
+      Alert.alert('Missing details', 'Please complete all fields.');
       return;
     }
 
@@ -47,6 +48,16 @@ const SignupWithCodeScreen = () => {
           }
           autoCapitalize="characters"
           placeholder="DAYCARE-1234"
+          style={styles.field}
+        />
+        <AppInput
+          label="Full Name"
+          value={form.full_name}
+          onChangeText={full_name =>
+            setForm(current => ({...current, full_name}))
+          }
+          autoCapitalize="words"
+          placeholder="Your full name"
           style={styles.field}
         />
         <AppInput

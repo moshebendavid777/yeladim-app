@@ -439,3 +439,30 @@ If you are picking this project up fresh, start here:
 ## License
 
 No license file has been added yet. Add one before external distribution if needed.
+# Yeladim Mobile App
+
+## Live API
+
+The app reads the backend URL from:
+
+```text
+EXPO_PUBLIC_API_BASE_URL
+```
+
+For staging/testing:
+
+```text
+EXPO_PUBLIC_API_BASE_URL=https://api.eynomer.com/v1
+```
+
+## EAS Builds
+
+```bash
+npm install -g eas-cli
+eas login
+eas build:configure
+eas build --profile preview --platform ios
+eas build --profile preview --platform android
+```
+
+Use the `preview` profile for TestFlight/internal testing.

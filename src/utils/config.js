@@ -1,1 +1,2 @@
-export const API_BASE_URL = 'https://your-wordpress-site.com/wp-json/yeladim/v1';
+export const API_BASE_URL =
+  process.env.EXPO_PUBLIC_API_BASE_URL || 'https://api.eynomer.com/v1';

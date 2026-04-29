@@ -69,10 +69,15 @@ const unwrap = async request => {
 export const login = credentials =>
   isDemoLogin(credentials)
     ? Promise.resolve(getDemoSession(credentials))
-    : unwrap(apiClient.post('/login', credentials));
+    : unwrap(apiClient.post('/auth/login', credentials));
 
 export const signupWithCode = payload =>
-  unwrap(apiClient.post('/signup-with-code', payload));
+  unwrap(apiClient.post('/auth/signup', {
+    code: payload.invite_code,
+    full_name: payload.full_name,
+    email: payload.email,
+    password: payload.password,
+  }));
 
 export const getKids = () => {
   const token = getTokenRef();
@@ -155,7 +160,11 @@ export const sendMessage = payload =>
                 : 3,
         }),
       })
-    : unwrap(apiClient.post('/message', payload));
+    : unwrap(apiClient.post('/messages', {
+        conversation_id: payload.conversation_id || `kid-${payload.kid_id || 'general'}`,
+        center_id: payload.center_id,
+        message: payload.body || payload.message || payload.text,
+      }));
 
 export const getUploadUrl = payload =>
   isDemoToken(getTokenRef())
@@ -163,7 +172,11 @@ export const getUploadUrl = payload =>
         upload_url: 'https://demo-upload.local/signed-put',
         file_url: `https://demo-upload.local/files/${Date.now()}-${payload.file_name}`,
       })
-    : unwrap(apiClient.post('/upload-url', payload));
+    : unwrap(apiClient.post('/uploads/presign', {
+        filename: payload.file_name || payload.filename,
+        mime_type: payload.mime_type || payload.type,
+        center_id: payload.center_id,
+      }));
 
 export const uploadToSignedUrl = async ({uploadUrl, file, onUploadProgress}) => {
   if (isDemoToken(getTokenRef())) {
