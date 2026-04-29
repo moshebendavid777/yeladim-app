@@ -167,26 +167,13 @@ export const sendMessage = payload =>
       }));
 
 export const getUploadUrl = payload =>
-  isDemoToken(getTokenRef())
-    ? Promise.resolve({
-        upload_url: 'https://demo-upload.local/signed-put',
-        file_url: `https://demo-upload.local/files/${Date.now()}-${payload.file_name}`,
-      })
-    : unwrap(apiClient.post('/uploads/presign', {
-        filename: payload.file_name || payload.filename,
-        mime_type: payload.mime_type || payload.type,
-        center_id: payload.center_id,
-      }));
+  unwrap(apiClient.post('/uploads/presign', {
+    filename: payload.file_name || payload.filename,
+    mime_type: payload.mime_type || payload.type,
+    center_id: payload.center_id,
+  }));
 
 export const uploadToSignedUrl = async ({uploadUrl, file, onUploadProgress}) => {
-  if (isDemoToken(getTokenRef())) {
-    if (onUploadProgress) {
-      onUploadProgress({loaded: 50, total: 100});
-      onUploadProgress({loaded: 100, total: 100});
-    }
-    return Promise.resolve({status: 200, data: null, uploadUrl, file});
-  }
-
   const response = await fetch(file.uri);
   const blob = await response.blob();
 
