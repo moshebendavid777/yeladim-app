@@ -164,12 +164,13 @@ export const getUploadUrl = payload =>
     center_id: payload.center_id,
   }));
 
-export const uploadToSignedUrl = async ({uploadUrl, file, onUploadProgress}) => {
+export const uploadToSignedUrl = async ({uploadUrl, headers = {}, file, onUploadProgress}) => {
   const response = await fetch(file.uri);
   const blob = await response.blob();
 
   return axios.put(uploadUrl, blob, {
     headers: {
+      ...headers,
       'Content-Type': file.type,
     },
     onUploadProgress,

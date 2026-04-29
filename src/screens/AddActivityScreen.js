@@ -236,6 +236,7 @@ const AddActivityScreen = ({route}) => {
 
         await uploadToSignedUrl({
           uploadUrl: signed.upload_url,
+          headers: signed.headers,
           file: {
             uri: file.uri,
             type: file.type,
