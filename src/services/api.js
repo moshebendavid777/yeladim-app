@@ -168,12 +168,36 @@ export const uploadToSignedUrl = async ({uploadUrl, headers = {}, file, onUpload
   const response = await fetch(file.uri);
   const blob = await response.blob();
 
-  return axios.put(uploadUrl, blob, {
-    headers: {
+  return new Promise((resolve, reject) => {
+    // React Native provides XMLHttpRequest globally and handles binary blobs
+    // more reliably than Axios for direct signed-url uploads.
+    // eslint-disable-next-line no-undef
+    const request = new XMLHttpRequest();
+    request.open('PUT', uploadUrl);
+    Object.entries({
       ...headers,
-      'Content-Type': file.type,
-    },
-    onUploadProgress,
+      'Content-Type': file.type || blob.type || 'application/octet-stream',
+    }).forEach(([key, value]) => {
+      if (value) {
+        request.setRequestHeader(key, value);
+      }
+    });
+    request.upload.onprogress = event => {
+      if (onUploadProgress && event.lengthComputable) {
+        onUploadProgress({loaded: event.loaded, total: event.total});
+      }
+    };
+    request.onload = () => {
+      if (request.status >= 200 && request.status < 300) {
+        resolve({status: request.status, data: request.responseText});
+        return;
+      }
+      reject(new Error(`Upload failed with status ${request.status}`));
+    };
+    request.onerror = () => reject(new Error('Upload failed. Check your connection and media storage settings.'));
+    request.ontimeout = () => reject(new Error('Upload timed out. Try again.'));
+    request.timeout = 60000;
+    request.send(blob);
   });
 };
 
