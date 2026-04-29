@@ -8,7 +8,6 @@ import {
   View,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import * as ImageManipulator from 'expo-image-manipulator';
 import {MaterialCommunityIcons as Icon} from '@expo/vector-icons';
 import Screen from '../components/Screen';
 import SectionHeader from '../components/SectionHeader';
@@ -98,29 +97,12 @@ const getTodayActivityTimestamp = timeValue => {
   return timestamp.toISOString();
 };
 
-const normalizeAsset = async (asset, index = 0) => {
+const normalizeAsset = (asset, index = 0) => {
   if (!asset) {
     return null;
   }
 
   const assetType = asset.type || (asset.mimeType?.startsWith('video/') ? 'video' : 'image');
-  const originalName = asset.fileName || `upload-${Date.now()}-${index + 1}`;
-
-  if (assetType === 'image') {
-    const converted = await ImageManipulator.manipulateAsync(asset.uri, [], {
-      compress: 0.9,
-      format: ImageManipulator.SaveFormat.JPEG,
-    });
-    const baseName = originalName.replace(/\.[^.]+$/, '') || `upload-${Date.now()}-${index + 1}`;
-
-    return {
-      uri: converted.uri,
-      type: 'image/jpeg',
-      assetType,
-      fileName: `${baseName}.jpg`,
-      fileSize: converted.size || asset.fileSize,
-    };
-  }
 
   return {
     uri: asset.uri,
@@ -213,17 +195,18 @@ const AddActivityScreen = ({route}) => {
       mediaTypes: ['images'],
       allowsMultipleSelection: true,
       selectionLimit: 10,
-      quality: 1,
+      quality: 0.9,
+      preferredAssetRepresentationMode:
+        ImagePicker.UIImagePickerPreferredAssetRepresentationMode?.Compatible,
     });
 
     if (result.canceled) {
       return;
     }
 
-    const normalizedAssets = await Promise.all(
-      (result.assets || []).map((item, index) => normalizeAsset(item, index)),
-    );
-    const nextAssets = normalizedAssets.filter(Boolean);
+    const nextAssets = (result.assets || [])
+      .map((item, index) => normalizeAsset(item, index))
+      .filter(Boolean);
     setAssets(nextAssets);
     setUploadedFileUrls([]);
     setLastUploadAssets(nextAssets);
