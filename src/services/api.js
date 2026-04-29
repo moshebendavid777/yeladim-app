@@ -1,9 +1,7 @@
 import axios from 'axios';
 import {API_BASE_URL} from '../utils/config';
 import {
-  addDemoActivity,
   addDemoMessage,
-  getDemoActivities,
   getDemoKids,
   getDemoCenters,
   getDemoMessages,
@@ -117,11 +115,6 @@ export const getAppSettings = () => {
 };
 
 export const getActivities = ({kidId, page = 1, perPage = 15}) => {
-  const token = getTokenRef();
-  if (isDemoToken(token)) {
-    return Promise.resolve(getDemoActivities({kidId, page, perPage}));
-  }
-
   return unwrap(
     apiClient.get('/activities', {
       params: {kid_id: kidId, page, per_page: perPage},
@@ -130,9 +123,7 @@ export const getActivities = ({kidId, page = 1, perPage = 15}) => {
 };
 
 export const createActivity = payload =>
-  isDemoToken(getTokenRef())
-    ? Promise.resolve(addDemoActivity(payload))
-    : unwrap(apiClient.post('/activities', payload));
+  unwrap(apiClient.post('/activities', payload));
 
 export const getMessages = kidId => {
   const token = getTokenRef();
