@@ -14,7 +14,8 @@
           "cameraPermission": "Allow Yeladim to access your camera for classroom media.",
           "microphonePermission": "Allow Yeladim to access your microphone for videos."
         }
-      ]
+      ],
+      "expo-notifications"
     ],
     "ios": {
       "supportsTablet": true,

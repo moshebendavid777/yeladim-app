@@ -18,6 +18,7 @@ import {
   signupWithCode as signupRequest,
   updateCenter as updateCenterRequest,
 } from '../services/api';
+import {registerForPushNotifications} from '../services/notifications';
 import {
   clearAuthSession,
   loadAuthSession,
@@ -120,6 +121,21 @@ export const AuthProvider = ({children}) => {
       onUnauthorized: () => logout({showMessage: true}),
     });
   }, [activeCenter?.id, logout, token]);
+
+  useEffect(() => {
+    if (!token || !user?.id || !role || !notificationPreferences.pushEnabled) {
+      return;
+    }
+
+    registerForPushNotifications({
+      user,
+      role,
+      activeCenter,
+      preferences: notificationPreferences,
+    }).catch(error => {
+      console.warn('Could not register push notifications', error);
+    });
+  }, [activeCenter, notificationPreferences, role, token, user]);
 
   useEffect(() => {
     const bootstrap = async () => {

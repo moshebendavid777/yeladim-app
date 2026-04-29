@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
   Alert,
   Animated,
@@ -133,6 +133,7 @@ const ParentTimelineCard = ({
   favorited,
   onToggleFavorite,
 }) => {
+  const lastTapRef = useRef(0);
   const meta = activityMeta[activity?.type] || {
     label: activity?.title || 'Update',
     icon: 'star-four-points-outline',
@@ -145,6 +146,16 @@ const ParentTimelineCard = ({
   const hasMedia = Boolean(previewUri);
   const imageUrls = getActivityImageUrls(activity);
 
+  const handleCardPress = () => {
+    const now = Date.now();
+    if (now - lastTapRef.current < 320) {
+      onToggleFavorite(activity);
+      lastTapRef.current = 0;
+      return;
+    }
+    lastTapRef.current = now;
+  };
+
   return (
     <View style={styles.timelineRow}>
       <View style={styles.timelineRail}>
@@ -152,7 +163,7 @@ const ParentTimelineCard = ({
         {!isLast ? <View style={styles.timelineLine} /> : null}
       </View>
 
-      <View style={[styles.timelineCard, shadows.card]}>
+      <Pressable onPress={handleCardPress} style={[styles.timelineCard, shadows.card]}>
         <View style={styles.timelineCardThread}>
           <View
             style={[
@@ -172,7 +183,12 @@ const ParentTimelineCard = ({
             </View>
 
             <View style={styles.timelineBody}>
-              <AppText style={styles.timelineTitle} weight="800">
+              <AppText
+                style={styles.timelineTitle}
+                weight="800"
+                numberOfLines={2}
+                adjustsFontSizeToFit
+                minimumFontScale={0.84}>
                 {activity?.title || meta.label}
               </AppText>
               <AppText style={styles.timelineTime}>
@@ -225,7 +241,7 @@ const ParentTimelineCard = ({
             )
           ) : null}
         </View>
-      </View>
+      </Pressable>
     </View>
   );
 };
@@ -1230,15 +1246,16 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   timelineIconBox: {
-    width: 82,
-    height: 82,
-    borderRadius: 24,
+    width: 64,
+    height: 64,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 18,
   },
   timelineBody: {
     flex: 1,
+    minWidth: 0,
     paddingRight: 0,
     justifyContent: 'center',
   },
@@ -1253,6 +1270,8 @@ const styles = StyleSheet.create({
   },
   timelineTitle: {
     fontSize: 21,
+    lineHeight: 25,
+    flexShrink: 1,
     color: '#17184C',
     marginBottom: 4,
   },

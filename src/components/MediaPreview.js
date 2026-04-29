@@ -1,5 +1,6 @@
-import React, {useState} from 'react';
+import React, {useRef, useState} from 'react';
 import {
+  Animated,
   Dimensions,
   FlatList,
   Image,
@@ -8,11 +9,55 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
+import {PinchGestureHandler, State} from 'react-native-gesture-handler';
 import {MaterialCommunityIcons as Icon} from '@expo/vector-icons';
 import {colors, radius, spacing} from '../theme';
 import AppText from './AppText';
 
 const screenWidth = Dimensions.get('window').width;
+
+const ZoomableImage = ({uri}) => {
+  const scale = useRef(new Animated.Value(1)).current;
+  const baseScale = useRef(1);
+
+  const onGestureEvent = Animated.event(
+    [{nativeEvent: {scale}}],
+    {useNativeDriver: true},
+  );
+
+  const onHandlerStateChange = event => {
+    if (event.nativeEvent.oldState !== State.ACTIVE) {
+      return;
+    }
+    const nextScale = Math.max(1, Math.min(baseScale.current * event.nativeEvent.scale, 4));
+    baseScale.current = nextScale;
+    scale.setValue(nextScale);
+  };
+
+  const resetZoom = () => {
+    baseScale.current = 1;
+    Animated.spring(scale, {
+      toValue: 1,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  return (
+    <PinchGestureHandler
+      onGestureEvent={onGestureEvent}
+      onHandlerStateChange={onHandlerStateChange}>
+      <Animated.View style={styles.zoomWrap}>
+        <Pressable onPress={resetZoom} delayLongPress={220}>
+          <Animated.Image
+            source={{uri}}
+            style={[styles.galleryImage, {transform: [{scale}]}]}
+            resizeMode="contain"
+          />
+        </Pressable>
+      </Animated.View>
+    </PinchGestureHandler>
+  );
+};
 
 const MediaPreview = ({
   uri,
@@ -85,11 +130,7 @@ const MediaPreview = ({
               }}
               renderItem={({item}) => (
                 <View style={styles.gallerySlide}>
-                  <Image
-                    source={{uri: item}}
-                    style={styles.galleryImage}
-                    resizeMode="contain"
-                  />
+                  <ZoomableImage uri={item} />
                 </View>
               )}
             />
@@ -197,9 +238,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
   },
-  galleryImage: {
+  zoomWrap: {
     width: '100%',
     height: '82%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  galleryImage: {
+    width: '100%',
+    height: '100%',
   },
   closeButton: {
     position: 'absolute',

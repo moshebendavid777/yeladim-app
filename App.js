@@ -1,5 +1,6 @@
-import React from 'react';
-import {StatusBar} from 'react-native';
+import React, {useEffect} from 'react';
+import {Platform, StatusBar} from 'react-native';
+import * as NavigationBar from 'expo-navigation-bar';
 import {NavigationContainer, DefaultTheme} from '@react-navigation/native';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 import {AuthProvider} from './src/context/AuthContext';
@@ -19,6 +20,15 @@ const navTheme = {
 };
 
 const App = () => {
+  useEffect(() => {
+    if (Platform.OS !== 'android') {
+      return;
+    }
+
+    NavigationBar.setVisibilityAsync('hidden').catch(() => {});
+    NavigationBar.setBehaviorAsync('overlay-swipe').catch(() => {});
+  }, []);
+
   return (
     <SafeAreaProvider>
       <AuthProvider>

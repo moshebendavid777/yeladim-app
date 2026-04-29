@@ -8,6 +8,7 @@ import {formatDayTime, getMediaType} from '../utils/format';
 import {getActivityImageUrls} from '../utils/media';
 
 const ActivityCard = ({activity, favorited = false, onToggleFavorite}) => {
+  const lastTapRef = React.useRef(0);
   const meta = activityMeta[activity?.type] || {
     label: activity?.title || 'Update',
     icon: 'star-four-points-outline',
@@ -17,14 +18,32 @@ const ActivityCard = ({activity, favorited = false, onToggleFavorite}) => {
   const mediaType = activity?.media_type || getMediaType(mediaUrl);
   const imageUrls = getActivityImageUrls(activity);
 
+  const handleCardPress = () => {
+    if (!onToggleFavorite) {
+      return;
+    }
+    const now = Date.now();
+    if (now - lastTapRef.current < 320) {
+      onToggleFavorite(activity);
+      lastTapRef.current = 0;
+      return;
+    }
+    lastTapRef.current = now;
+  };
+
   return (
-    <View style={[styles.card, shadows.card]}>
+    <Pressable onPress={handleCardPress} style={[styles.card, shadows.card]}>
       <View style={styles.row}>
         <View style={[styles.iconWrap, {backgroundColor: meta.color}]}>
           <Icon name={meta.icon} size={24} color={colors.textPrimary} />
         </View>
         <View style={styles.body}>
-          <AppText style={styles.title} weight="800">
+          <AppText
+            style={styles.title}
+            weight="800"
+            numberOfLines={2}
+            adjustsFontSizeToFit
+            minimumFontScale={0.86}>
             {activity?.title || meta.label}
           </AppText>
           <AppText muted style={styles.time}>
@@ -52,7 +71,7 @@ const ActivityCard = ({activity, favorited = false, onToggleFavorite}) => {
         thumbnailUrl={activity?.thumbnail_url}
         imageUrls={imageUrls}
       />
-    </View>
+    </Pressable>
   );
 };
 
@@ -77,6 +96,7 @@ const styles = StyleSheet.create({
   },
   body: {
     flex: 1,
+    minWidth: 0,
   },
   heartButton: {
     width: 42,
@@ -89,6 +109,8 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 17,
+    flexShrink: 1,
+    lineHeight: 21,
     marginBottom: 4,
   },
   description: {

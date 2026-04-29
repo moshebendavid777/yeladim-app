@@ -1,10 +1,8 @@
 import axios from 'axios';
 import {API_BASE_URL} from '../utils/config';
 import {
-  addDemoMessage,
   getDemoKids,
   getDemoCenters,
-  getDemoMessages,
   getDemoSettings,
   getDemoSession,
   isDemoLogin,
@@ -126,11 +124,6 @@ export const createActivity = payload =>
   unwrap(apiClient.post('/activities', payload));
 
 export const getMessages = kidId => {
-  const token = getTokenRef();
-  if (isDemoToken(token)) {
-    return Promise.resolve({messages: getDemoMessages(kidId)});
-  }
-
   return unwrap(
     apiClient.get('/messages', {
       params: {kid_id: kidId},
@@ -139,23 +132,17 @@ export const getMessages = kidId => {
 };
 
 export const sendMessage = payload =>
-  isDemoToken(getTokenRef())
-    ? Promise.resolve({
-        message: addDemoMessage({
-          ...payload,
-          sender_id:
-            getTokenRef() === 'demo-parent-token'
-              ? 1
-              : getTokenRef() === 'demo-teacher-token'
-                ? 2
-                : 3,
-        }),
-      })
-    : unwrap(apiClient.post('/messages', {
-        conversation_id: payload.conversation_id || `kid-${payload.kid_id || 'general'}`,
-        center_id: payload.center_id,
-        message: payload.body || payload.message || payload.text,
-      }));
+  unwrap(apiClient.post('/messages', {
+    conversation_id: payload.conversation_id || `kid-${payload.kid_id || 'general'}`,
+    kid_id: payload.kid_id,
+    center_id: payload.center_id,
+    message: payload.body || payload.message || payload.text,
+    reply_to_id: payload.reply_to_id,
+    reply_to: payload.reply_to,
+  }));
+
+export const registerPushToken = payload =>
+  unwrap(apiClient.post('/push/register', payload));
 
 export const getUploadUrl = payload =>
   unwrap(apiClient.post('/uploads/presign', {

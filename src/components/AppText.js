@@ -1,10 +1,12 @@
 import React from 'react';
-import {StyleSheet, Text} from 'react-native';
+import {Platform, StyleSheet, Text} from 'react-native';
 import {colors} from '../theme';
 
 const AppText = ({children, style, muted = false, weight = '400', ...props}) => {
   return (
     <Text
+      maxFontSizeMultiplier={1.18}
+      textBreakStrategy={Platform.OS === 'android' ? 'simple' : undefined}
       {...props}
       style={[
         styles.base,
